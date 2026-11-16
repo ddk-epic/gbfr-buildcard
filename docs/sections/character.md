@@ -74,7 +74,7 @@ with both pointers:
 | `+0x58B8` | 4 × 0x10 | Over Mastery lines. | [Over Mastery](over-mastery.md) |
 | `+0x5DD8` | 4 × 0x1C | Summons. | [summons](summons.md) |
 | `+0x5EA8` | 4 | Character key. | |
-| `+0x5EAC` | 1 | Origin: 0 or 1 for the local player's characters, 4 or 5 for another player's (`CharaSnapshot.Remote`). | |
+| `+0x5EAC` | 1 | Origin: 0 or 1 for the local player's characters, 4 or 5 for another player's (`RemoteChara.Is`, `CharaSnapshot.Remote`). | |
 
 ### Skill board entries
 

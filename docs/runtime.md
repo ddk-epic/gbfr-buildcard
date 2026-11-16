@@ -11,7 +11,7 @@ How the mod's parts pass events to each other and which thread runs them.
 | `Interop/Game/` | `GameApi` and UI objects and components as structs (`UiHandles`). |
 | `Interop/D3D11/` | COM calls by vtable index and the backbuffer read (`Com`, `BackbufferReadback`). |
 | `Game/` | Services on the game's UI: `UiTree`, `TextService`, `ControllerLifetimes`, `MenuState`, `Input`, `CharaStatusHooks`. |
-| `Sources/` | What the card reads from the game: `CharaSnapshot`, `TraitTables`, `MasteryReader`, `OverMasteryParams`, `TextTable`. |
+| `Sources/` | What the card reads from the game: `CharaSnapshot`, `RemoteChara`, `TraitTables`, `MasteryReader`, `OverMasteryParams`, `TextTable`. |
 | `Model/` | `BuildCard`, `BuildCardAssembler`, `BuildCardJson`, `CardSession`. |
 | `Card/` | `CardView`, its sections in `Card/Sections/`, `StatusBackground`, `WeaponArt`. |
 | `Export/` | `ExportController`, `UiFrameCapture`, `UiRedraw`, `SaveCardFooter`; `StatusGuide` and `NoticeTiming` in `Overlays/`, `Png`, `Jpeg` and `Resample` in `Encoders/`, `CardFile`, `SteamScreenshots` and `Notice` in `Outputs/`. |
@@ -37,7 +37,8 @@ left out does nothing; the others still start.
 | `MasteryReader` | `MasteryPercent`, `SetMasteryPercents` |  |
 | `OverMasteryParams` | `SetOverMasteryLine` |  |
 | `MenuState` | `StartFlow`, `EndFlow`, `FindView`, `OpenView`, `CloseView` |  |
-| `CharaStatusHooks` | `FillCharacterStatus`; `WeaponUpgradeStatus` when found |  |
+| `RemoteChara` | `WeaponUpgradeStatus` when found |  |
+| `CharaStatusHooks` | `FillCharacterStatus` |  |
 | `WeaponArt` | `EnableSkinView function 9`, `LoadWeaponParty function 4`, `LoadWeaponParty function 5` |  |
 | `OverMasterySection` | `SetOverMasteryLine`, `LimitBonusInfo vtable` |  |
 | `SummonsSection` | `SetSummonInfo`, `SummonInfo vtable` |  |
@@ -109,7 +110,8 @@ and `CaptainSlots` on the captain's, as `master_traits.py` builds them. It holds
 points per rank.
 
 `tests/gbfr.qol.buildcard.Tests` tests `BuildCardAssembler`, the prefab hash, the card's JSON, the PNG's text
-chunk and the JPEG's segments with xunit:
+chunk, the JPEG's segments and `RemoteChara` (the origin test, the weapon patch and its restore, the upgrade status
+mapping and the summon rule on faked memory) with xunit:
 
 ```
 dotnet test tests/gbfr.qol.buildcard.Tests

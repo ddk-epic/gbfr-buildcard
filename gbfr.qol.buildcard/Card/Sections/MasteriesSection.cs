@@ -25,22 +25,21 @@ public class MasteriesSection : ICardSection
     public void Write(IReadOnlyDictionary<int, UiObject> objects, BuildCard card)
     {
         var masteries = card.Masteries;
-        SetText(objects[CardLayout.Status.MasteryTexts[0]], MasteriesLabelHash, card.Remote, masteries?.Offense,
-            masteries?.Defense);
-        SetText(objects[CardLayout.Status.MasteryTexts[1]], CollectionLabelHash, card.Remote, masteries?.Collection,
+        SetText(objects[CardLayout.Status.MasteryTexts[0]], MasteriesLabelHash, masteries?.Offense, masteries?.Defense);
+        SetText(objects[CardLayout.Status.MasteryTexts[1]], CollectionLabelHash, masteries?.Collection,
             masteries?.Transcendence);
     }
 
-    // hyphens for another player's character
-    private void SetText(UiObject obj, uint labelId, bool remote, int? first, int? second)
+    // hyphens without percents
+    private void SetText(UiObject obj, uint labelId, int? first, int? second)
     {
         string label = _table.Find(labelId);
-        if (remote)
+        if (first == null)
         {
             string hyphen = _table.Find(HyphenHash);
             _text.Set(obj, $"{label} {hyphen} / {hyphen}");
         }
         else
-            _text.Set(obj, first == null ? "" : $"{label} {first}% / {second}%");
+            _text.Set(obj, $"{label} {first}% / {second}%");
     }
 }

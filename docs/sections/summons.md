@@ -17,7 +17,7 @@ on it.
 ## Implementation
 
 1. `CharaSnapshot.Decode` reads each slot as a `SummonSlot`. A slot is empty when its summon id is 0, or for another
-   player's character when its summon key is 0 or `0x887AE0B0`.
+   player's character when its summon key is 0 or `0x887AE0B0` (`RemoteChara.Summon`).
 2. `SummonsSection` calls `SetSummonInfo` for every slot with the cell's `SummonInfo` component, found by its RTTI
    vtable (`.?AVSummonInfo@component@ui@@`), and the summon id, 0 for an empty slot.
 3. The cell's `SummonInfo` lists `loc_item01`, holding the band, name and art, and the trait and equip bonus rows in

@@ -13,10 +13,11 @@ its texts are written at runtime by `MasteryReader` and `MasteriesSection`.
 
 The labels are the Masteries screen's texts in the loaded language: `TXT_PAU_TTL_LB` (`0xB090BB12`), the screen's
 title, and `TXT_PAU_TREE_TAB_WEAPON` (`0x8278DE48`), its Collection tab. Each number is the percentage the Masteries screen shows for that category. Offense and defense run from 0 to 150%:
-the base nodes fill 0–100% and the extension nodes 100–150%. Both texts are empty when the percentages are unavailable.
+the base nodes fill 0–100% and the extension nodes 100–150%.
 
-For another player's character, each number is `TXT_PAU_HYPHEN_SMALL` (`0x1B37394A`, "-") without the percent sign:
-`MasteryPercent` reads only the local save, and the character's data holds no percentages or collection.
+Without percentages, each number is `TXT_PAU_HYPHEN_SMALL` (`0x1B37394A`, "-") without the percent sign. Another
+player's card has none: `MasteryPercent` reads only the local save, and the character's data holds no percentages or
+collection.
 
 `CardLayout.Status.MasteryTexts` holds the two texts' Ids.
 
@@ -25,8 +26,8 @@ For another player's character, each number is `TXT_PAU_HYPHEN_SMALL` (`0x1B3739
 1. `MasteryReader.ReadPercents` calls `MasteryPercent` with the mastery manager for each of the four categories and the
    character key. `CardSession` skips it for another player's character (`CharaSnapshot.Remote`).
 2. `BuildCardAssembler` keeps the four percentages.
-3. `MasteriesSection` looks up each label with `TextTable` (`TextLookup`), puts it before its two numbers and sets the texts with
-   `TextComponentSetText`.
+3. `MasteriesSection` looks up each label with `TextTable` (`TextLookup`), puts it before its two numbers, or two
+   hyphens without percentages, and sets the texts with `TextComponentSetText`.
 
 ## Runtime data
 

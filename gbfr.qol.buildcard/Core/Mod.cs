@@ -47,6 +47,7 @@ public class Mod : ModBase
     private TraitTables? _traitTables;
     private MasteryReader? _masteryReader;
     private OverMasteryParams? _overMasteryParams;
+    private RemoteChara? _remoteChara;
     private CharaStatusHooks? _charaStatusHooks;
     private CardSession? _cardSession;
     private MenuState? _menu;
@@ -119,6 +120,7 @@ public class Mod : ModBase
         _overMasteryParams = new OverMasteryParams(_api);
         _menu = new MenuState(_hooks, _api, _logger);
 
+        _remoteChara = new RemoteChara(_hooks, _api);
         _charaStatusHooks = new CharaStatusHooks(_hooks, _uiTree, _textService, _api, _logger);
         _cardSession = new CardSession(_traitTables, _masteryReader, _overMasteryParams, _textTable, _logger);
         _charaStatusHooks.CharacterShown += _cardSession.OnCharacterShown;
@@ -159,7 +161,7 @@ public class Mod : ModBase
         _swapChainHooks.Presenting += _renderThread.OnPresenting;
 
         _features.Add(_lifetimes, _uiTree, _textTable, _textService, _traitTables, _masteryReader, _overMasteryParams, _menu,
-            _charaStatusHooks, _weaponArt, overMasterySection, summonsSection, _cardView, _statusBackground, _input,
+            _remoteChara, _charaStatusHooks, _weaponArt, overMasterySection, summonsSection, _cardView, _statusBackground, _input,
             _saveCardFooter, _statusGuide, _notice, _noticeTiming, _swapChainHooks, _exportController);
         _api.ScansFound += _features.Start;
         _modLoader.OnModLoaderInitialized += _features.Start;

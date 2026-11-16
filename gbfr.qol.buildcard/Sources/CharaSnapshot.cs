@@ -14,7 +14,6 @@ public sealed record CharaSnapshot(uint CharaKey, uint WeaponKey, uint SkinKey, 
     public bool Remote { get; init; }
 
     private const byte EffectOffFlag = 0x20;
-    private const uint EmptyKey = 0x887AE0B0;
     public const int OverMasteryLines = 4;
     public const int SummonCount = 4;
 
@@ -45,21 +44,20 @@ public sealed record CharaSnapshot(uint CharaKey, uint WeaponKey, uint SkinKey, 
         }
 
         // a slot by its key for another player's character, by its id otherwise
-        bool remote = IsRemote(address);
+        bool remote = RemoteChara.Is(address);
         var summons = new SummonSlot?[SummonCount];
         for (int i = 0; i < SummonCount; i++)
         {
             var slot = chara.Summons[i];
-            if (remote ? slot.Key is not (0 or EmptyKey) : slot.Id != 0)
+            if (remote)
+                summons[i] = RemoteChara.Summon(slot);
+            else if (slot.Id != 0)
                 summons[i] = slot;
         }
 
         return new CharaSnapshot(chara.CharaKey, chara.WeaponKey, chara.SkinKey, (chara.WeaponFlags & EffectOffFlag) != 0,
             entries.ToArray(), overMastery, summons) { Remote = remote };
     }
-
-    // Whether chara is another player's character.
-    public static unsafe bool IsRemote(nint address) => ((Chara*)address)->Origin is 4 or 5;
 
     [StructLayout(LayoutKind.Explicit)]
     private struct Chara
@@ -71,7 +69,6 @@ public sealed record CharaSnapshot(uint CharaKey, uint WeaponKey, uint SkinKey, 
         [FieldOffset(0x58B8)] public OverMasteryArray OverMastery;
         [FieldOffset(0x5DD8)] public SummonArray Summons;
         [FieldOffset(0x5EA8)] public uint CharaKey;
-        [FieldOffset(0x5EAC)] public byte Origin;  // 0 or 1 local, 4 or 5 another player's
     }
 
     // masteries [limit_bonus key, taken bit per LimitBonusParamIndex], then the master trait cells

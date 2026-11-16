@@ -104,7 +104,7 @@ public unsafe class MenuState : IFeature
 
     private bool IsViewOpen(nint manager, uint view)
     {
-        if (manager == 0 || _findView == null)
+        if (manager == 0)
             return false;
         View* found;
         _findView(manager, &found, view);

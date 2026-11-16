@@ -125,10 +125,7 @@ public class Mod : ModBase
         _cardSession = new CardSession(_traitTables, _masteryReader, _overMasteryParams, _textTable, _logger);
         _charaStatusHooks.CharacterShown += _cardSession.OnCharacterShown;
 
-        _weaponArt = new WeaponArt(_hooks, _api, _logger, _menu);
-        _charaStatusHooks.Filling += _weaponArt.OnFilling;
-        _charaStatusHooks.Filled += _weaponArt.OnFilled;
-        _cardSession.Shown += _weaponArt.OnShown;
+        _weaponArt = new WeaponArt(_hooks, _api, _charaStatusHooks, _menu, _cardSession);
 
         var overMasterySection = new OverMasterySection(_textService, _textTable, _uiTree, _api);
         var summonsSection = new SummonsSection(_uiTree, _api);
@@ -144,11 +141,10 @@ public class Mod : ModBase
         _input = new Input(_hooks, _api, _logger);
         _saveCardFooter = new SaveCardFooter(_hooks, _api);
         _statusGuide = new StatusGuide(_hooks, _api, _lifetimes, _uiTree, _menu);
-        _notice = new Notice(_api, _gameThread);
-        _noticeTiming = new NoticeTiming(_hooks, _api, _lifetimes, _uiTree, _notice);
         _cardFile = new CardFile(() => _configuration.CardFormat, _logger);
+        _notice = new Notice(_api, _gameThread, _cardFile);
+        _noticeTiming = new NoticeTiming(_hooks, _api, _lifetimes, _uiTree, _notice);
         _steamScreenshots = new SteamScreenshots(() => _configuration.SteamScreenshots, _logger);
-        _cardFile.Saved += _notice.OnSaved;
         _cardFile.Saved += _steamScreenshots.OnSaved;
         _swapChainHooks = new SwapChainHooks(_hooks, _api, _logger);
         _renderThread = new RenderThread(_logger, _swapChainHooks);

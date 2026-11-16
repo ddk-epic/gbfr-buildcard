@@ -18,14 +18,16 @@ public unsafe class Notice : IFeature
 
     private readonly GameApi _api;
     private readonly GameThread _gameThread;
+    private readonly CardFile _file;
     private UiManager** _uiManager;
     private nint _emptyCallback;
     private delegate* unmanaged<nint, int, nint, byte, void> _pushInfo;
 
-    public Notice(GameApi api, GameThread gameThread)
+    public Notice(GameApi api, GameThread gameThread, CardFile file)
     {
         _api = api;
         _gameThread = gameThread;
+        _file = file;
     }
 
     // On the game thread: when the notice was last queued, 0 before
@@ -40,16 +42,19 @@ public unsafe class Notice : IFeature
         byte* lea = code + EmptyCallbackLoad;
         byte* call = code + PushCall;
         _uiManager = (UiManager**)PeImage.RipGlobal(code + UiManagerLoad, [0x48, 0x8B, 0x05]);
+        if (_uiManager == null)
+            throw new InvalidOperationException("UI manager not found");
         _emptyCallback = (nint)(lea + 7 + *(int*)(lea + 3));
         _pushInfo = (delegate* unmanaged<nint, int, nint, byte, void>)(call + 5 + *(int*)(call + 1));
+        _file.Saved += OnSaved;
     }
 
     // On the worker thread: queues the notice on the game thread.
-    public void OnSaved(string path, int width, int height) => _gameThread.Post(Queue);
+    private void OnSaved(string path, int width, int height) => _gameThread.Post(Queue);
 
     private void Queue()
     {
-        if (_uiManager == null || *_uiManager == null || _pushInfo == null)
+        if (*_uiManager == null)
             return;
         nint queue = (*_uiManager)->InfoQueue;
         if (queue == 0)

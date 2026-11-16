@@ -39,7 +39,7 @@ left out does nothing; the others still start.
 | `MenuState` | `StartFlow`, `EndFlow`, `FindView`, `OpenView`, `CloseView` |  |
 | `RemoteChara` | `WeaponUpgradeStatus` when found |  |
 | `CharaStatusHooks` | `FillCharacterStatus` |  |
-| `WeaponArt` | `EnableSkinView function 9`, `LoadWeaponParty function 4`, `LoadWeaponParty function 5` |  |
+| `WeaponArt` | `EnableSkinView function 9`, `LoadWeaponParty function 4`, `LoadWeaponParty function 5` | `CharaStatusHooks` |
 | `OverMasterySection` | `SetOverMasteryLine`, `LimitBonusInfo vtable` |  |
 | `SummonsSection` | `SetSummonInfo`, `SummonInfo vtable` |  |
 | `StatusBackground` | `ControllerStatusBg vtable`, `ControllerStatusBg function 8`, `Controller destructor` | `ControllerLifetimes` |

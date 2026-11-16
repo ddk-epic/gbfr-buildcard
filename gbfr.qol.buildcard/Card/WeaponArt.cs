@@ -1,9 +1,7 @@
-using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 using Reloaded.Hooks.Definitions;
-using Reloaded.Mod.Interfaces;
 
 using gbfr.qol.buildcard.Core;
 using gbfr.qol.buildcard.Game;
@@ -23,8 +21,9 @@ public unsafe class WeaponArt : IFeature
 
     private readonly IReloadedHooks _hooks;
     private readonly GameApi _api;
-    private readonly ILogger _logger;
+    private readonly CharaStatusHooks _charaStatusHooks;
     private readonly MenuState _menu;
+    private readonly CardSession _session;
     private SkinViewOwner** _owner;
     private SkinViewOwner* _swapped;
     private SkinView _saved;
@@ -36,40 +35,43 @@ public unsafe class WeaponArt : IFeature
     private IHook<IsOpen>? _isOpenHook;
     private IHook<Collect>? _collectHook;
 
-    public WeaponArt(IReloadedHooks hooks, GameApi api, ILogger logger, MenuState menu)
+    public WeaponArt(IReloadedHooks hooks, GameApi api, CharaStatusHooks charaStatusHooks, MenuState menu, CardSession session)
     {
         _hooks = hooks;
         _api = api;
-        _logger = logger;
+        _charaStatusHooks = charaStatusHooks;
         _menu = menu;
+        _session = session;
     }
 
     public Capability[] Requires => [_api.EnableSkinViewApply, _api.LoadWeaponPartyIsOpen, _api.LoadWeaponPartyCollect];
+
+    public IFeature[] DependsOn => [_charaStatusHooks];
 
     // Reads the skin view's address from the mov rax, [rip + disp32] at EnableSkinView vfunc 9.
     public void Start()
     {
         _owner = (SkinViewOwner**)PeImage.RipGlobal((byte*)_api.EnableSkinViewApply.Address, [0x48, 0x8B, 0x05]);
         if (_owner == null)
-        {
-            _logger.WriteLine("[gbfr.qol.buildcard] Skin view not found", Color.Red);
-            return;
-        }
+            throw new InvalidOperationException("Skin view not found");
         _isOpenHook = _hooks.CreateHook<IsOpen>(IsOpenImpl, _api.LoadWeaponPartyIsOpen.Address).Activate();
         _collectHook = _hooks.CreateHook<Collect>(CollectImpl, _api.LoadWeaponPartyCollect.Address).Activate();
+        _charaStatusHooks.Filling += OnFilling;
+        _charaStatusHooks.Filled += OnFilled;
+        _session.Shown += OnShown;
     }
 
     // Sets the weapon whose art is loaded: the skin's when one is set.
-    public void OnShown(CharaInfo charaInfo, BuildCard card)
+    private void OnShown(CharaInfo charaInfo, BuildCard card)
     {
         _key = card.Weapon.SkinKey != TextTable.EmptyIdHash ? card.Weapon.SkinKey : card.Weapon.Key;
         _effectOff = card.Weapon.EffectOff;
     }
 
     // Fills the card with the equip menu's skin view
-    public void OnFilling()
+    private void OnFilling()
     {
-        if (_owner == null || *_owner == null)
+        if (*_owner == null)
             return;
         _swapped = *_owner;
         ref var view = ref _swapped->View;
@@ -79,7 +81,7 @@ public unsafe class WeaponArt : IFeature
         view.WeaponEffectOff = 1;
     }
 
-    public void OnFilled()
+    private void OnFilled()
     {
         if (_swapped == null)
             return;

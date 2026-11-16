@@ -50,14 +50,12 @@ public unsafe class NoticeTiming : IOverlay, IFeature
 
     public IFeature[] DependsOn => [_lifetimes];
 
-    public Capability[] Optional => [.. ShowInfos, _api.ControllerDestroy];
+    public Capability[] Optional => ShowInfos;
 
     private Capability[] ShowInfos => [_api.ControllerInformationSystemShowInfo, _api.ControllerInformationToastShowInfo];
 
     public void Start()
     {
-        if (!_lifetimes.IsHooked)
-            return;
         foreach (var showInfo in ShowInfos)
         {
             if (!showInfo.Found)

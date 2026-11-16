@@ -43,7 +43,7 @@ public unsafe class StatusBackground : IFeature
     }
 
     public Capability[] Requires =>
-        [_api.ControllerStatusBgVtable, _api.ControllerStatusBgSetUp, _api.ControllerDestroy];
+        [_api.ControllerStatusBgVtable, _api.ControllerStatusBgSetUp];
 
     public IFeature[] DependsOn => [_lifetimes];
 

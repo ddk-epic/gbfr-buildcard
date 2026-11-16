@@ -29,7 +29,7 @@ left out does nothing; the others still start.
 
 | Feature | Requires | Depends on |
 |---|---|---|
-| `ControllerLifetimes` | Nothing; `Controller destructor` when found |  |
+| `ControllerLifetimes` | `Controller destructor` |  |
 | `UiTree` | `SetObjectActive` |  |
 | `TextTable` | `TextComponentSetText`, `TextLookup`; `SetOverMasteryLine` when found, for the loaded language |  |
 | `TextService` | `TextComponentSetText`, `Text vtable`; the wrapping functions when found |  |
@@ -42,12 +42,12 @@ left out does nothing; the others still start.
 | `WeaponArt` | `EnableSkinView function 9`, `LoadWeaponParty function 4`, `LoadWeaponParty function 5` | `CharaStatusHooks` |
 | `OverMasterySection` | `SetOverMasteryLine`, `LimitBonusInfo vtable` |  |
 | `SummonsSection` | `SetSummonInfo`, `SummonInfo vtable` |  |
-| `StatusBackground` | `ControllerStatusBg vtable`, `ControllerStatusBg function 8`, `Controller destructor` | `ControllerLifetimes` |
+| `StatusBackground` | `ControllerStatusBg vtable`, `ControllerStatusBg function 8` | `ControllerLifetimes` |
 | `Input` | `UpdateShortcutInput`, `StatusL3Action` |  |
 | `SaveCardFooter` | `SetCharacterDetailsFooter` |  |
-| `StatusGuide` | `ControllerStatusGuide function 21`, `Controller destructor` | `ControllerLifetimes` |
+| `StatusGuide` | `ControllerStatusGuide function 21` | `ControllerLifetimes` |
 | `Notice` | `PushInfo` |  |
-| `NoticeTiming` | Nothing; each controller's `ShowInfo` (function 35) when found and `Controller destructor` is hooked | `ControllerLifetimes` |
+| `NoticeTiming` | Nothing; each controller's `ShowInfo` (function 35) when found | `ControllerLifetimes` |
 | `CardView` | Nothing | `UiTree` |
 | `SwapChainHooks` | `SwapChainImpl function 0` |  |
 | `ExportController` | Nothing | `Input`, `MenuState`, `SwapChainHooks` |

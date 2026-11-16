@@ -38,7 +38,7 @@ public class StatusGuide : IOverlay, IFeature
         lifetimes.Destroyed += OnDestroyed;
     }
 
-    public Capability[] Requires => [_api.ControllerStatusGuideSetUpPageArrows, _api.ControllerDestroy];
+    public Capability[] Requires => [_api.ControllerStatusGuideSetUpPageArrows];
 
     public IFeature[] DependsOn => [_lifetimes];
 

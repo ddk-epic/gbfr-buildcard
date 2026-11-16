@@ -28,17 +28,14 @@ public class ControllerLifetimes : IFeature
         _logger = logger;
     }
 
-    public Capability[] Requires => [];
-
-    public Capability[] Optional => [_api.ControllerDestroy];
+    public Capability[] Requires => [_api.ControllerDestroy];
 
     // Whether controllers raise Destroyed
     public bool IsHooked => _destroyHook != null;
 
     public void Start()
     {
-        if (_api.ControllerDestroy.Found)
-            _destroyHook = _hooks.CreateHook<DestroyFn>(DestroyImpl, _api.ControllerDestroy.Address).Activate();
+        _destroyHook = _hooks.CreateHook<DestroyFn>(DestroyImpl, _api.ControllerDestroy.Address).Activate();
     }
 
     private void DestroyImpl(nint controller)

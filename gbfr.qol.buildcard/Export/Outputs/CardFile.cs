@@ -12,7 +12,7 @@ using gbfr.qol.buildcard.Model;
 namespace gbfr.qol.buildcard.Export.Outputs;
 
 // Writes the card as a 2880x1440 PNG or JPEG with its BuildCard JSON in Pictures on a worker thread.
-public class CardFile
+public class CardFile : ICardOutput
 {
     public const int Width = 2880;
     public const int Height = 1440;
@@ -22,37 +22,28 @@ public class CardFile
     public const int JpegQuality = 90;
 
     private readonly Func<CardFormat> _format;
-    private readonly GameThread _gameThread;
     private readonly ILogger _logger;
-    private readonly Action _written;
     private readonly string _folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyPictures, Environment.SpecialFolderOption.DoNotVerify),
         "GBFR Character Build Cards");
-    private bool _saving;
 
     // Raised on the worker thread after the file is written.
     public event Action<string, int, int>? Saved;
 
-    public CardFile(Func<CardFormat> format, GameThread gameThread, ILogger logger)
+    public CardFile(Func<CardFormat> format, ILogger logger)
     {
         _format = format;
-        _gameThread = gameThread;
         _logger = logger;
-        _written = () => _saving = false;
     }
-
-    // On the game thread
-    public bool Saving => _saving;
 
     // On the game thread: resizes the frame to 2880x1440 and writes it on a worker thread, named after the card's chara.
-    public void Save(CapturedFrame frame, BuildCard? card)
+    public void Save(CapturedFrame frame, BuildCard? card, Action done)
     {
-        _saving = true;
         CardFormat format = _format();
-        Task.Run(() => Write(frame, card, format));
+        Task.Run(() => Write(frame, card, format, done));
     }
 
-    private void Write(CapturedFrame frame, BuildCard? card, CardFormat format)
+    private void Write(CapturedFrame frame, BuildCard? card, CardFormat format, Action done)
     {
         try
         {
@@ -84,7 +75,7 @@ public class CardFile
         }
         finally
         {
-            _gameThread.Post(_written);
+            done();
         }
     }
 

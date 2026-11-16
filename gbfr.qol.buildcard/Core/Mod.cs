@@ -146,7 +146,7 @@ public class Mod : ModBase
         _statusGuide = new StatusGuide(_hooks, _api, _lifetimes, _uiTree, _menu);
         _notice = new Notice(_api, _gameThread);
         _noticeTiming = new NoticeTiming(_hooks, _api, _lifetimes, _uiTree, _notice);
-        _cardFile = new CardFile(() => _configuration.CardFormat, _gameThread, _logger);
+        _cardFile = new CardFile(() => _configuration.CardFormat, _logger);
         _steamScreenshots = new SteamScreenshots(() => _configuration.SteamScreenshots, _logger);
         _cardFile.Saved += _notice.OnSaved;
         _cardFile.Saved += _steamScreenshots.OnSaved;

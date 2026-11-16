@@ -8,7 +8,7 @@ using gbfr.qol.buildcard.Interop.D3D11;
 namespace gbfr.qol.buildcard.Export;
 
 // Captures a rect of one UI frame at a given size: redrawn into off-screen frame buffers, or read from the backbuffer.
-public class UiFrameCapture
+public class UiFrameCapture : IFrameSource
 {
     private readonly UiRedraw _redraw;
     private readonly RenderThread _renderThread;
@@ -39,12 +39,21 @@ public class UiFrameCapture
             End(swapChain);
         else if (_waiting != null && ++_waited >= _waiting.Presents)
         {
-            if (_waiting.TryStart())
-            {
-                _capturing = _waiting;
-                _redraw.Begin(swapChain, _capturing.Rect, _capturing.Width, _capturing.Height);
-            }
+            var request = _waiting;
             _waiting = null;
+            if (request.TryStart())
+            {
+                try
+                {
+                    _redraw.Begin(swapChain, request.Rect, request.Width, request.Height);
+                    _capturing = request;
+                }
+                catch (Exception e)
+                {
+                    _logger.WriteLine($"[gbfr.qol.buildcard] Card export failed: {e.Message}", Color.Red);
+                    request.Done(null);
+                }
+            }
         }
         _redraw.SetDrawHooks(_waiting != null || _capturing != null);
     }

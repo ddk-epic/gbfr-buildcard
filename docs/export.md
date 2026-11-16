@@ -74,7 +74,7 @@ On a press, `UpdateShortcutInput` calls the shortcut's pressed callable (see [Sh
 press and returns without running the original. The original checks the session mode at `+0xB18` of the global at
 `0x147C49640` and the party list, toggles the flag at `+0xBB8` of that global, and refreshes the object at
 `ControllerStatus+0x1D0`. `Input.Pressed` returns the mark and clears it. A press
-counts only while the card is open and `CardFile` is not writing a card. The card is open while `MenuState` is on the
+counts only while the card is open. `CardCapture` drops a press while a capture is running or its file is being written. The card is open while `MenuState` is on the
 status page ([ui](ui.md#character-details-menu)); the character fill that writes the card runs before the status page's
 view opens. Other menus that read the same key, such as Master Traits, do not start an export.
 
@@ -122,8 +122,8 @@ the buffers when the window's size changed. Before it runs, the hook raises `Pre
 render thread, which drives `RenderThread` ([runtime](runtime.md#render-thread)). Overlays that hook DXGI's `Present`,
 such as Steam's, draw after the read, so the card holds none of them.
 
-On a press, `ExportController` hides the overlays, the page button prompts and the info notices (`IOverlay`), and posts
-a `CaptureRequest` for the card's rect at 2880x1440 to `UiFrameCapture`. `UiFrameCapture` counts the presents from the
+On a press, `ExportController` calls `CardCapture.Press` with `CardSession.Current`. `CardCapture` hides the overlays, the page button prompts and the info notices (`IOverlay`), and posts
+a `CaptureRequest` for the card's rect (`CardCapture.CardRect`) at 2880x1440 to `UiFrameCapture`, its `IFrameSource`. `UiFrameCapture` counts the presents from the
 request:
 
 | Present after the request | Step |
@@ -132,10 +132,12 @@ request:
 | 2 | `UiRedraw.Begin`: the next frame is redrawn. |
 | The one after | `UiRedraw.End`: the UI's frame buffer, or the backbuffer's rect, is handed back to the request. |
 
-The request is then posted to the game thread, where `ExportController` shows the overlays and hands the frame to
-`CardFile`. A request is started by `UiFrameCapture` or cancelled by `ExportController`, whichever comes first. When it
-is not started within 1000 ms of the press, `ExportController` cancels it, shows the overlays and logs
-`Card export failed: no frame was captured`.
+The request is then posted to the game thread, where `CardCapture` shows the overlays and hands the frame to
+`CardFile`, its `ICardOutput`. A request is started by `UiFrameCapture` or cancelled by `CardCapture`, whichever comes
+first. When it is not started within 1000 ms of the press, `CardCapture.Tick` cancels it, shows the overlays and logs
+`Card export failed: no frame was captured`. When `UiRedraw.Begin` throws, `UiFrameCapture` logs
+`Card export failed: <reason>` and gives the request a null frame; `CardCapture` then shows the overlays and saves
+nothing.
 
 ## Game rendering
 
@@ -175,9 +177,9 @@ present instead, then resized to 2880x1440 by `Resample` in `CardFile`: averaged
 
 ## Card file
 
-`ExportController` keeps `CardSession.Current` at the press ([runtime](runtime.md#card-view)) and hands it to
-`CardFile.Save` with the frame. `CardFile.Save` reads `CardFormat` at the press, names the file after the card's name, writes it with the card's JSON
-on a worker thread, and keeps `CardFile.Saving` set on the game thread until the worker posts the write's end. After the file is
+`CardCapture` keeps `CardSession.Current` at the press ([runtime](runtime.md#card-view)) and hands it to
+`CardFile.Save` with the frame. `CardFile.Save` reads `CardFormat`, names the file after the card's name, writes it with the card's JSON
+on a worker thread, and calls its `done` callback when the write ends; `CardCapture` then posts the end of the save to the game thread. After the file is
 written, `CardFile` raises `Saved` on the worker thread with the file's path and size. `Notice` and
 `SteamScreenshots` handle it.
 
@@ -205,8 +207,8 @@ Each export logs its lines to the Reloaded-II log, prefixed with `[gbfr.qol.buil
 | `Card saved to <path>` | After the file is written. |
 | `Card added to Steam` | After `Card saved to`, when `SteamScreenshots` is on and Steam took the file. |
 | `Card not added to Steam` | After `Card saved to`, when `SteamScreenshots` is on and the game runs without Steam or Steam refused the file. |
-| `Card export failed: <reason>` | When resizing, serializing or writing the file fails. |
-| `Presenting handler UiFrameCapture.OnPresenting failed: <exception>` | When the redraw or the read throws on the render thread; the overlays are shown and nothing is saved. |
+| `Card export failed: <reason>` | When resizing, serializing or writing the file fails, or `UiRedraw.Begin` throws. |
+| `Presenting handler UiFrameCapture.OnPresenting failed: <exception>` | When the redraw's end or the read throws on the render thread; the overlays are shown and nothing is saved. |
 | `SwapChainHooks disabled: SwapChainImpl function 0 not found` | At start, when the game's present is not found; `ExportController` is left out and there is no export. |
 | `SwapChainHooks failed to start: <exception>` | At start, when hooking the game's present throws; `ExportController` is left out and there is no export. |
 | `Card export failed: no frame was captured` | When no redraw starts within 1000 ms of the press. |

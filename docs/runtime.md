@@ -14,7 +14,7 @@ How the mod's parts pass events to each other and which thread runs them.
 | `Sources/` | What the card reads from the game: `CharaSnapshot`, `RemoteChara`, `TraitTables`, `MasteryReader`, `OverMasteryParams`, `TextTable`. |
 | `Model/` | `BuildCard`, `BuildCardAssembler`, `BuildCardJson`, `CardSession`. |
 | `Card/` | `CardView`, its sections in `Card/Sections/`, `StatusBackground`, `WeaponArt`. |
-| `Export/` | `ExportController`, `UiFrameCapture`, `UiRedraw`, `SaveCardFooter`; `StatusGuide` and `NoticeTiming` in `Overlays/`, `Png`, `Jpeg` and `Resample` in `Encoders/`, `CardFile`, `SteamScreenshots` and `Notice` in `Outputs/`. |
+| `Export/` | `ExportController`, `CardCapture`, `UiFrameCapture`, `UiRedraw`, `SaveCardFooter`; `StatusGuide` and `NoticeTiming` in `Overlays/`, `Png`, `Jpeg` and `Resample` in `Encoders/`, `CardFile`, `SteamScreenshots` and `Notice` in `Outputs/`. |
 | `Generated/` | `CardLayout.g.cs` ([prefab build](assets/build.md)). |
 
 ## Features
@@ -110,7 +110,7 @@ and `CaptainSlots` on the captain's, as `master_traits.py` builds them. It holds
 points per rank.
 
 `tests/gbfr.qol.buildcard.Tests` tests `BuildCardAssembler`, the prefab hash, the card's JSON, the PNG's text
-chunk, the JPEG's segments and `RemoteChara` (the origin test, the weapon patch and its restore, the upgrade status
+chunk, the JPEG's segments, `CardCapture` (the press, dropped presses, the timeout, the frame, the save's callback and the card's rect) and `RemoteChara` (the origin test, the weapon patch and its restore, the upgrade status
 mapping and the summon rule on faked memory) with xunit:
 
 ```

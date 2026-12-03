@@ -18,20 +18,20 @@ on it.
 
 1. `CharaSnapshot.Decode` reads each slot as a `SummonSlot`. A slot is empty when its summon id is 0, or for another
    player's character when its summon key is 0 or `0x887AE0B0` (`RemoteChara.Summon`).
-2. `SummonsSection` calls `SetSummonInfo` for every slot with the cell's `SummonInfo` component, found by its RTTI
-   vtable (`.?AVSummonInfo@component@ui@@`), and the summon id, 0 for an empty slot.
+2. `SummonsSection` finds each cell's `SummonInfo` component by its RTTI vtable (`.?AVSummonInfo@component@ui@@`). It
+   calls `SetSummonInfo` with the component and the slot's record for a filled slot, and `ClearSummonInfo` for an empty
+   one.
 3. The cell's `SummonInfo` lists `loc_item01`, holding the band, name and art, and the trait and equip bonus rows in
-   `Sets`, which `SetSummonInfo` hides for an empty slot.
+   `Sets`, which `ClearSummonInfo` hides.
 
 ### Another player's summons
 
-Another player's slots hold the summon key, trait and equip bonus keys and levels, and summon id 0. For such a slot,
-`SummonsSection` writes the slot's fields except the id and `+0x18` over the first record of the summon inventory,
-calls `SetSummonInfo` with that record's id, and writes the record back. With no record in the inventory, the cell is
-empty.
+Another player's slots hold full records with summon id 0. `SetSummonInfo` hides the equip bonus's icon and value when
+the record's id is 0, so `SummonsSection` passes a copy of the record with the id `0xFFFFFFFF`, which no summon in the
+inventory has.
 
-The card's cells reference none of the objects `SetSummonInfo` fills from the summon id (`+0x1E8`, `+0x208`, `+0x248`,
-`+0x358`), so only the record's fields show.
+The card's cells reference none of the objects `SetSummonInfo` fills from the summon id (`+0x218`, `+0x238`, `+0x278`),
+so only the record's other fields show.
 
 ## SummonInfo
 
@@ -39,8 +39,8 @@ The card's cells reference none of the objects `SetSummonInfo` fills from the su
 |---|---|---|---|
 | `+0x20` | `Sets` | shown | hidden |
 | `+0x38` | `Empties` | hidden | shown |
-| `+0x188` | `_5D33A08E`, the trait's `SkillInfo` | filled | unchanged |
-| `+0x1A8` | `F58112CE`, the equip bonus's `LimitBonusInfo` | filled | unchanged |
+| `+0x1B8` | `_5D33A08E`, the trait's `SkillInfo` | filled | unchanged |
+| `+0x1D8` | `F58112CE`, the equip bonus's `LimitBonusInfo` | filled | unchanged |
 
 The summon menu's `summon_info01` lists its info body in `Sets` and its empty placeholder in `Empties`.
 
@@ -48,27 +48,23 @@ The summon menu's `summon_info01` lists its info body in `Sets` and its empty pl
 
 ### Summon
 
-Four summons at `chara+0x5DD8`, 0x1C bytes each.
+Four summon records at `chara+0x5DE8`, 0x28 bytes each.
 
 | Offset | Data |
 |---|---|
 | `+0x00` | summon key |
-| `+0x04` | summon id, passed to `SetSummonInfo` |
+| `+0x04` | summon id in the summon inventory; 0 for another player's summon |
 | `+0x08` | trait key |
 | `+0x0C` | equip bonus key |
 | `+0x10` | trait level |
 | `+0x14` | equip bonus level |
 | `+0x18` | unknown |
-
-### Summon inventory
-
-A global pointer, loaded by the `mov rdi, [rip + disp32]` at `SetSummonInfo+0x11`, holds the summon inventory: an MSVC
-`unordered_map` from summon id to a record with the summon's layout above, its list head node at `+0xE6F0`, its buckets
-at `+0xE700` and its bucket mask at `+0xE718`. A list node holds the next node at `+0x00`, the summon id at `+0x10` and
-the record pointer at `+0x18`. `SetSummonInfo` looks the summon id up in it.
+| `+0x1C` | passed to the summon's art |
+| `+0x20`, `+0x24` | unknown |
 
 ### Game functions
 
 | Function | Effect |
 |---|---|
-| `SetSummonInfo(SummonInfo, summon id)` | Fills a summon cell, its trait and equip bonus rows included; for an unknown id, 0 included, hides `Sets` and shows `Empties`. |
+| `SetSummonInfo(SummonInfo, record, flag)` | Fills a summon cell from a summon record, its trait and equip bonus rows included. `flag` is 1 to pass the record's `+0x1C` to the art and 0 to pass the summon table's default. |
+| `ClearSummonInfo(SummonInfo)` | Empties a summon cell: hides `Sets` and shows `Empties`. |

@@ -72,9 +72,9 @@ with both pointers:
 | `+0x05C` | 1 | Weapon flags; bit `0x20` set when the weapon's effect is turned off. | [weapon](weapon.md) |
 | `+0x138` to `+0x58B8` | 400 × 0x38 | Skill board entries, below. | |
 | `+0x58B8` | 4 × 0x10 | Over Mastery lines. | [Over Mastery](over-mastery.md) |
-| `+0x5DD8` | 4 × 0x1C | Summons. | [summons](summons.md) |
-| `+0x5EA8` | 4 | Character key. | |
-| `+0x5EAC` | 1 | Origin: 0 or 1 for the local player's characters, 4 or 5 for another player's (`RemoteChara.Is`, `CharaSnapshot.Remote`). | |
+| `+0x5DE8` | 4 × 0x28 | Summons. | [summons](summons.md) |
+| `+0x5EE8` | 4 | Character key. | |
+| `+0x5EEC` | 1 | Origin: 0 or 1 for the local player's characters, 4 or 5 for another player's (`RemoteChara.Is`, `CharaSnapshot.Remote`). | |
 
 ### Skill board entries
 

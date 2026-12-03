@@ -30,19 +30,19 @@ A footer button's shortcut enum is its `guide_button.msg` index minus 1; Save Ca
 ## Guide table
 
 The game loads `guide_button.msg` into an MSVC `unordered_map<uint, GuideData>` on the UI manager (the global at
-`0x147C24720`), keyed by the label's hash. The function that sets a footer entry from its label returns without setting it when the
+`0x147D293C0`), keyed by the label's hash. The function that sets a footer entry from its label returns without setting it when the
 label is missing. There is no lookup function to hook: the map is read inline in each of its users, among them that
 function, the one that refreshes an entry's color and the one that sorts the entries by button. No stock row has button `L3` with
 text `TXT_PAU_PHT_SHOOT`, so the mod ships the table with the `SaveCard` row added.
 
 | Offset | Field |
 |---|---|
-| `+0x1018` | Max load factor, a float. |
-| `+0x1020` | List head node. |
-| `+0x1028` | Node count. |
-| `+0x1030` | Buckets: each the bucket's first and last node. |
-| `+0x1048` | Bucket mask; a label's bucket is its hash and the mask. |
-| `+0x1050` | Bucket count. |
+| `+0x1038` | Max load factor, a float. |
+| `+0x1040` | List head node. |
+| `+0x1048` | Node count. |
+| `+0x1050` | Buckets: each the bucket's first and last node. |
+| `+0x1068` | Bucket mask; a label's bucket is its hash and the mask. |
+| `+0x1070` | Bucket count. |
 
 A node is 0x140 bytes: next and previous node, the label hash at `+0x10` and a 0x128-byte `GuideData` at `+0x18`.
 `GuideData` holds `label_` (`+0x08`) and `textID_` (`+0x98`) as null-terminated char arrays, and each enum field
@@ -53,7 +53,7 @@ string at `+0x10`. Loading the table frees the map's nodes with the game's alloc
 
 `UpdateShortcutInput(shortcut)` runs on the game thread once per shortcut each frame; `Input` raises
 `ShortcutUpdated` from it, which drives `GameThread`'s `Tick` ([runtime](runtime.md#game-thread)). It reads the
-shortcut's button from the input manager, the global at `0x147C24180`:
+shortcut's button from the input manager, the global at `0x147D291A0`:
 
 | Offset | Data |
 |---|---|
@@ -71,8 +71,8 @@ shortcut's button from the input manager, the global at `0x147C24180`:
 On a press, `UpdateShortcutInput` calls the shortcut's pressed callable (see [Shortcut input](#shortcut-input)).
 `ControllerStatus` gives `status01`'s button 12 shortcut, Save Card's, a callable whose invoke the signature
 `StatusL3Action` matches; it runs on L3 on a controller and 1 on the keyboard. `Input` hooks it: each call marks a
-press and returns without running the original. The original checks the session mode at `+0xB18` of the global at
-`0x147C49640` and the party list, toggles the flag at `+0xBB8` of that global, and refreshes the object at
+press and returns without running the original. The original checks the session mode at `+0xAD0` of the global at
+`0x147D4E8E0` and the party list, toggles the flag at `+0xB70` of that global, and refreshes the object at
 `ControllerStatus+0x1D0`. `Input.Pressed` returns the mark and clears it. A press
 counts only while the card is open. `CardCapture` drops a press while a capture is running or its file is being written. The card is open while `MenuState` is on the
 status page ([ui](ui.md#character-details-menu)); the character fill that writes the card runs before the status page's
@@ -88,14 +88,14 @@ view opens. Other menus that read the same key, such as Master Traits, do not st
 | `+0x10` | The component's object. |
 | `+0x20` | Input flags: `0x1` enabled, `0x2` buttons 10 and 13, `0x4` the other buttons. |
 | `+0x24` | Input block, a byte. |
-| `+0x70` | `ButtonType`. |
-| `+0x75` | `Always`: the button is read without the input check. |
-| `+0xD8` | The pressed callable: its vtable, then 0x20 bytes of storage at `+0xE0`. |
-| `+0x100` | The released callable, laid out the same. |
+| `+0xC8` | `ButtonType`. |
+| `+0xD9` | `Always`: the button is read without the input check. |
+| `+0xE0` | The pressed callable: its vtable, then 0x20 bytes of storage at `+0xE8`. |
+| `+0x108` | The released callable, laid out the same. |
 
 A callable's vtable holds invoke (storage), copy, move (destination, source) and destroy (storage). The empty
-callable's vtable is `0x1460E24D8`; its invoke throws, and `UpdateShortcutInput` calls no empty callable.
-`ControllerStatus`'s vfunc 21 moves a callable into seven of `status01`'s shortcuts with `FUN_143348b50(shortcut,
+callable's vtable is `0x1461B56C8`; its invoke throws, and `UpdateShortcutInput` calls no empty callable.
+`ControllerStatus`'s vfunc 21 moves a callable into seven of `status01`'s shortcuts with `FUN_1433bbf30(shortcut,
 callable)`, each holding the controller; the shortcut with `ButtonType` 16 keeps the empty one.
 
 Without `Always`, `UpdateShortcutInput` reads the button only when `+0x24` is 0 and `+0x20` has `0x1` and the bit of

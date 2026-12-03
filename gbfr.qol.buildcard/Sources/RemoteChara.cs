@@ -37,10 +37,10 @@ public unsafe class RemoteChara : IFeature
     private const uint UnboundMasterKey = 0x79027FC8;
 
     // in the chara
-    private const int MasterLevel = 0x5B60;
+    private const int MasterLevel = 0x5B74;
 
     // in the chara
-    private const int Origin = 0x5EAC;
+    private const int Origin = 0x5EEC;
 
     private delegate int WeaponUpgradeStatus(nint manager, uint weaponKey);
     private IHook<WeaponUpgradeStatus>? _statusHook;

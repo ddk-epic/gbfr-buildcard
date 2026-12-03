@@ -47,6 +47,7 @@ public sealed class GameApi
     public readonly Capability SetMasteryPercents;
     public readonly Capability SetOverMasteryLine;
     public readonly Capability SetSummonInfo;
+    public readonly Capability ClearSummonInfo;
     public readonly Capability WeaponUpgradeStatus;
     public readonly Capability StartFlow;
     public readonly Capability EndFlow;
@@ -58,13 +59,11 @@ public sealed class GameApi
     public readonly Capability StatusL3Action;
     public readonly Capability PushInfo;
 
-    // component vtables
     public readonly Capability TextVtable;
     public readonly Capability SummonInfoVtable;
     public readonly Capability LimitBonusInfoVtable;
     public readonly Capability ControllerStatusBgVtable;
 
-    // destructor
     public readonly Capability ControllerDestroy;
 
     // virtual functions
@@ -102,6 +101,7 @@ public sealed class GameApi
         SetMasteryPercents = Scan(nameof(SetMasteryPercents));
         SetOverMasteryLine = Scan(nameof(SetOverMasteryLine));
         SetSummonInfo = Scan(nameof(SetSummonInfo));
+        ClearSummonInfo = Scan(nameof(ClearSummonInfo));
         WeaponUpgradeStatus = Scan(nameof(WeaponUpgradeStatus));
         StartFlow = Scan(nameof(StartFlow));
         EndFlow = Scan(nameof(EndFlow));
@@ -133,7 +133,7 @@ public sealed class GameApi
             "41 57 41 56 41 55 41 54 56 57 55 53 48 81 EC 78 01 00 00 48 89 D7");
         LoadWeaponPartyIsOpen = Function(LoadWeaponPartyType, 4, "48 8B 05 ?? ?? ?? ?? 48 8B 48 40 48 8B 50 48 48 39 D1");
         LoadWeaponPartyCollect = Function(LoadWeaponPartyType, 5, null);
-        EnableSkinViewApply = Function(EnableSkinViewType, 9, "48 8B 05 ?? ?? ?? ?? 0F B6 51 30 88 90 13 11 00 00");
+        EnableSkinViewApply = Function(EnableSkinViewType, 9, "48 8B 05 ?? ?? ?? ?? 0F B6 51 30 88 90 0B 11 00 00");
         SwapChainImplPresent = Function(SwapChainImplType, 0,
             "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 45 ?? FE FF FF FF " +
             "48 89 CE 48 8B 49 08 8B 56 3C 48 8B 01 45 31 C0 FF 50 40");

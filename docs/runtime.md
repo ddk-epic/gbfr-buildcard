@@ -41,7 +41,7 @@ left out does nothing; the others still start.
 | `CharaStatusHooks` | `FillCharacterStatus` |  |
 | `WeaponArt` | `EnableSkinView function 9`, `LoadWeaponParty function 4`, `LoadWeaponParty function 5` | `CharaStatusHooks` |
 | `OverMasterySection` | `SetOverMasteryLine`, `LimitBonusInfo vtable` |  |
-| `SummonsSection` | `SetSummonInfo`, `SummonInfo vtable` |  |
+| `SummonsSection` | `SetSummonInfo`, `ClearSummonInfo`, `SummonInfo vtable` |  |
 | `StatusBackground` | `ControllerStatusBg vtable`, `ControllerStatusBg function 8` | `ControllerLifetimes` |
 | `Input` | `UpdateShortcutInput`, `StatusL3Action` |  |
 | `SaveCardFooter` | `SetCharacterDetailsFooter` |  |

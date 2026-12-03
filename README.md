@@ -34,7 +34,7 @@ Set in Reloaded-II under the mod's **Configure Mod**.
 
 ## Compatibility
 
-- Made for game version 2.0.6.
+- Made for game version 2.1.1.
 - Conflicts with mods that replace `ui/layouts/pause/status/prefabs/status01` or `ui/table/guide_button.msg`.
 
 ## Other Languages

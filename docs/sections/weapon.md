@@ -99,7 +99,7 @@ and sets 0 back after.
 | `+0x06C` | 4 | Awakening level. |
 | `+0x090` | 4 | Transcendence level. |
 | `+0x0F4` | 5 × 8 | Weapon trait slots: trait key, then level; key `0x887AE0B0` when empty. |
-| `+0x5B60` | 4 | Master Lvl. |
+| `+0x5B74` | 4 | Master Lvl. |
 
 ### Weapon art
 
@@ -107,10 +107,10 @@ and sets 0 back after.
 |---|---|---|
 | Loader | `+0x40` | Number of list entries, at most 6. |
 | Loader | `+0x48` | List entries, 8 bytes each: weapon key, then 1 byte set for effect off. |
-| Skin view object | `+0x1112` | Force skin tag. |
-| Skin view object | `+0x1113` | Weapon skin. |
-| Skin view object | `+0x1114` | Weapon effect off. |
+| Skin view object | `+0x110A` | Force skin tag. |
+| Skin view object | `+0x110B` | Weapon skin. |
+| Skin view object | `+0x110C` | Weapon effect off. |
 
 The loader's vtable is found through the exe's RTTI (`.?AVLoadWeaponParty@icon@ui@@`). The skin view object's address
 is read from the `mov rax, [rip + disp32]` that starts `EnableSkinView`'s vfunc 9 (`.?AVEnableSkinView@action@fsm@ui@@`),
-which copies the action's three fields to `+0x1113`, `+0x1112` and `+0x1114`.
+which copies the action's three fields to `+0x110B`, `+0x110A` and `+0x110C`.

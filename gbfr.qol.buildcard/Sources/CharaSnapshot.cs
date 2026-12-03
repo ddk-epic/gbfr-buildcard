@@ -67,8 +67,8 @@ public sealed record CharaSnapshot(uint CharaKey, uint WeaponKey, uint SkinKey, 
         [FieldOffset(0x5C)] public byte WeaponFlags;
         [FieldOffset(0x138)] public EntryArray Entries;
         [FieldOffset(0x58B8)] public OverMasteryArray OverMastery;
-        [FieldOffset(0x5DD8)] public SummonArray Summons;
-        [FieldOffset(0x5EA8)] public uint CharaKey;
+        [FieldOffset(0x5DE8)] public SummonArray Summons;
+        [FieldOffset(0x5EE8)] public uint CharaKey;
     }
 
     // masteries [limit_bonus key, taken bit per LimitBonusParamIndex], then the master trait cells
@@ -105,7 +105,7 @@ public readonly record struct CharaEntry(uint Key, int Bits);
 [StructLayout(LayoutKind.Sequential, Size = 0x10)]
 public readonly record struct OverMasteryLine(uint Key, uint LevelBit, uint Unknown, float Value);
 
-// Summon slot, laid out as a summon inventory record
-[StructLayout(LayoutKind.Sequential, Size = 0x1C)]
+// Summon record
+[StructLayout(LayoutKind.Sequential, Size = 0x28)]
 public readonly record struct SummonSlot(uint Key, uint Id, uint TraitKey, uint EquipBonusKey, uint TraitLevel,
-    uint EquipBonusLevel, uint Unknown);
+    uint EquipBonusLevel, uint Unknown, uint SummonSkin);

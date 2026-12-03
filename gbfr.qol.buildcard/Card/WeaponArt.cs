@@ -146,7 +146,7 @@ public unsafe class WeaponArt : IFeature
     [StructLayout(LayoutKind.Explicit)]
     private struct SkinViewOwner
     {
-        [FieldOffset(0x1112)] public SkinView View;
+        [FieldOffset(0x110A)] public SkinView View;
     }
 
     // the bytes ui::fsm::action::EnableSkinView sets

@@ -195,7 +195,8 @@ no symbols; the names are the signatures' keys. `GameApi` adds each signature's 
 | `MasteryPercent(mastery manager, category, character key)` | called | Returns a mastery category's percentage. | [masteries](sections/masteries.md) |
 | `SetMasteryPercents(screen)` | read | Fills the Masteries screen's percentages; read for the mastery manager. | [masteries](sections/masteries.md) |
 | `SetOverMasteryLine(LimitBonusInfo, line)` | called | Fills an Over Mastery row from a `chara` Over Mastery line. | [Over Mastery](sections/over-mastery.md) |
-| `SetSummonInfo(SummonInfo, summon id)` | called | Fills a summon slot, its trait and equip bonus rows included. | [summons](sections/summons.md) |
+| `SetSummonInfo(SummonInfo, record, flag)` | called | Fills a summon cell from a summon record, its trait and equip bonus rows included. | [summons](sections/summons.md) |
+| `ClearSummonInfo(SummonInfo)` | called | Empties a summon cell. | [summons](sections/summons.md) |
 | `SetCharacterDetailsFooter()` | hooked | Builds the Character Details footer from its label list. | [export](export.md) |
 | `UpdateShortcutInput(shortcut)` | hooked | Reads a footer shortcut's button, once per shortcut each frame. | [export](export.md) |
 | `StatusL3Action(callable)` | hooked | The status page's action on L3 (1 on the keyboard), the pressed callable `ControllerStatus` gives `status01`'s button 12 shortcut; replaced by Save Card. | [export](export.md) |

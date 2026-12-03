@@ -26,6 +26,7 @@ public class SummonInfo : Component
     public UIObjectRef _CAD35936 { get; set; }
     public UIObjectRef _D1D8D9DA { get; set; }
     public List<UIObjectRef> _DE82AFD7 { get; set; }
+    public UIObjectRef _E3D8D973 { get; set; }
     public UIObjectRef _F58112CE { get; set; }
     public List<UIObjectRef> Hides { get; set; }
     public UIObjectRef FavoriteInfo { get; set; }

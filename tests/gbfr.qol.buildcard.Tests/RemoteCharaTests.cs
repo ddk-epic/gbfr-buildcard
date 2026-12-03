@@ -6,9 +6,9 @@ namespace gbfr.qol.buildcard.Tests;
 
 public unsafe class RemoteCharaTests
 {
-    private const int CharaSize = 0x5EB0;
-    private const int Origin = 0x5EAC;
-    private const int MasterLevel = 0x5B60;
+    private const int CharaSize = 0x5EF0;
+    private const int Origin = 0x5EEC;
+    private const int MasterLevel = 0x5B74;
     private const int Weapon = 0x50;
     private const int WeaponKey = 0x04;
     private const int Transcendence = 0x40;
@@ -196,11 +196,11 @@ public unsafe class RemoteCharaTests
 
     [Fact]
     public void KeepsASummonWithAKey() =>
-        Assert.Equal(new SummonSlot(5, 0, 0, 0, 0, 0, 0), RemoteChara.Summon(new SummonSlot(5, 0, 0, 0, 0, 0, 0)));
+        Assert.Equal(new SummonSlot(5, 0, 0, 0, 0, 0, 0, 0), RemoteChara.Summon(new SummonSlot(5, 0, 0, 0, 0, 0, 0, 0)));
 
     [Theory]
     [InlineData(0u)]
     [InlineData(EmptyKey)]
     public void DropsAnEmptySummon(uint key) =>
-        Assert.Null(RemoteChara.Summon(new SummonSlot(key, 0, 0, 0, 0, 0, 0)));
+        Assert.Null(RemoteChara.Summon(new SummonSlot(key, 0, 0, 0, 0, 0, 0, 0)));
 }
